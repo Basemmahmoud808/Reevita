@@ -100,54 +100,6 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
         </section>
 
         <ScrollReveal>
-        <section id="collections" aria-labelledby="collection-slider-title" className="reference-collection-slider reference-container scroll-mt-20 py-10 md:py-14">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <div>
-              <p className="reference-kicker">{locale === "ar" ? "مجموعات ريفيتا" : "REEVITA COLLECTIONS"}</p>
-              <h2 id="collection-slider-title">{locale === "ar" ? "المجموعات" : "Collections"}</h2>
-            </div>
-            <Link href="/collections" className="hidden items-center gap-2 text-[0.7rem] md:inline-flex">
-              {locale === "ar" ? "عرض الكل" : "View all"} <ArrowRight className="size-3.5 rtl:rotate-180" />
-            </Link>
-          </div>
-
-          {collectionSlides.length > 0 ? (
-            <div className="curated-home-grid" aria-label="Curated REEVITA collections">
-              {collectionSlides.map((collection) => {
-                const discountPercent = getCollectionDiscountPercent(collection.slug);
-                return (
-                  <Link key={collection.slug} href={`/collections/${collection.slug}`} className="curated-home-card group">
-                    <CuratedCollectionCover image={collection.image} alt={`${collection.nameEn} collection`} aspectRatio={collection.coverAspectRatio} fit={collection.coverFit} sizes="(max-width: 700px) 86vw, (max-width: 1100px) 46vw, 40vw" />
-                    <span className="curated-card-shine" aria-hidden="true" />
-                    <div className="curated-card-badge">
-                      <span>{locale === "ar" ? `${collection.setCount} مجموعات` : `${collection.setCount} SETS`}</span>
-                      {discountPercent > 0 && (
-                        <>
-                          <span className="curated-card-badge-dot" aria-hidden="true">•</span>
-                          <span className="curated-card-badge-accent">
-                            {locale === "ar" ? `خصم ${discountPercent}%` : `SAVE ${discountPercent}%`}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                    <div className="curated-home-card-copy">
-                      <span className="curated-home-card-title">{locale === "ar" ? (collection.nameAr || collection.nameEn) : collection.nameEn}</span>
-                      <span className="curated-home-card-link">
-                        <span>{locale === "ar" ? "اكتشفي المجموعة" : "Explore collection"}</span>
-                        <ArrowRight className="curated-card-arrow size-4 rtl:rotate-180" aria-hidden />
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="reference-collection-empty">Collections are coming soon.</div>
-          )}
-        </section>
-        </ScrollReveal>
-
-        <ScrollReveal>
         <section id="care-categories" className="reference-container scroll-mt-20 py-10 md:py-14">
           <div className="mb-7 flex items-end justify-between gap-4">
             <div>
@@ -246,6 +198,54 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
               );
             })}
           </div>
+        </section>
+        </ScrollReveal>
+
+        <ScrollReveal>
+        <section id="collections" aria-labelledby="collection-slider-title" className="reference-collection-slider reference-container scroll-mt-20 py-10 md:py-14">
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <div>
+              <p className="reference-kicker">{locale === "ar" ? "مجموعات ريفيتا" : "REEVITA COLLECTIONS"}</p>
+              <h2 id="collection-slider-title">{locale === "ar" ? "المجموعات" : "Collections"}</h2>
+            </div>
+            <Link href="/collections" className="hidden items-center gap-2 text-[0.7rem] md:inline-flex">
+              {locale === "ar" ? "عرض الكل" : "View all"} <ArrowRight className="size-3.5 rtl:rotate-180" />
+            </Link>
+          </div>
+
+          {collectionSlides.length > 0 ? (
+            <div className="curated-home-grid" aria-label="Curated REEVITA collections">
+              {collectionSlides.map((collection) => {
+                const discountPercent = getCollectionDiscountPercent(collection.slug);
+                return (
+                  <Link key={collection.slug} href={`/collections/${collection.slug}`} className="curated-home-card group">
+                    <CuratedCollectionCover image={collection.image} alt={`${collection.nameEn} collection`} aspectRatio={collection.coverAspectRatio} fit={collection.coverFit} sizes="(max-width: 700px) 86vw, (max-width: 1100px) 46vw, 40vw" />
+                    <span className="curated-card-shine" aria-hidden="true" />
+                    <div className="curated-card-badge">
+                      <span>{locale === "ar" ? `${collection.setCount} مجموعات` : `${collection.setCount} SETS`}</span>
+                      {discountPercent > 0 && (
+                        <>
+                          <span className="curated-card-badge-dot" aria-hidden="true">•</span>
+                          <span className="curated-card-badge-accent">
+                            {locale === "ar" ? `خصم ${discountPercent}%` : `SAVE ${discountPercent}%`}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <div className="curated-home-card-copy">
+                      <span className="curated-home-card-title">{locale === "ar" ? (collection.nameAr || collection.nameEn) : collection.nameEn}</span>
+                      <span className="curated-home-card-link">
+                        <span>{locale === "ar" ? "اكتشفي المجموعة" : "Explore collection"}</span>
+                        <ArrowRight className="curated-card-arrow size-4 rtl:rotate-180" aria-hidden />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="reference-collection-empty">Collections are coming soon.</div>
+          )}
         </section>
         </ScrollReveal>
 
