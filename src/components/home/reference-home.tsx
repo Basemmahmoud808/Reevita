@@ -7,14 +7,14 @@ import { GroupedProductCard } from "@/components/product/product-card";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { CuratedCollectionCover } from "@/components/collection/curated-collection-cover";
 import { getCollectionDiscountPercent } from "@/lib/curated-collections";
-import { blurForSlug } from "@/lib/images";
+import { CARE_CATEGORIES, getCareCategoryProducts } from "@/lib/care-categories";
 import { featuredCollections } from "@/lib/catalog";
 import { useI18n } from "@/lib/i18n";
 import { useMemo } from "react";
 import type { Collection, Product } from "@/lib/types";
 
 const heroImage = "/images/reevita-berry-hero.jpg";
-const storyImage = "/images/reevita-story.jpg";
+const storyImage = "/images/reevita-discover.jpg";
 
 export function ReferenceHome({ products, collections = [] }: { products: Product[]; collections?: Collection[] }) {
   const { locale } = useI18n();
@@ -43,10 +43,25 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
     [locale],
   );
 
+  const careCards = useMemo(
+    () =>
+      CARE_CATEGORIES.map((care) => {
+        const items = getCareCategoryProducts(products, care);
+        return {
+          ...care,
+          productCount: items.length,
+          lineCount: new Set(items.map((item) => item.categorySlug)).size,
+        };
+      }),
+    [products],
+  );
+
   const groupedBestSellers = useMemo(() => {
     const categoryOrder = ["shampoo", "body-lotion", "body-butter", "body-splash", "hair-mist", "shower-gel"];
     return categoryOrder
-      .map((categorySlug) => products.filter((product) => product.categorySlug === categorySlug && product.isPrimarySizeOption))
+      .map((categorySlug) =>
+        products.filter((product) => product.categorySlug === categorySlug && product.isPrimarySizeOption),
+      )
       .filter((variants) => variants.length > 0);
   }, [products]);
 
@@ -133,21 +148,125 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
         </ScrollReveal>
 
         <ScrollReveal>
-        <section id="best-sellers" className="reference-container scroll-mt-20 py-12 md:py-16">
-          <div className="mb-7 flex items-end justify-between">
+        <section id="care-categories" className="reference-container scroll-mt-20 py-10 md:py-14">
+          <div className="mb-7 flex items-end justify-between gap-4">
+            <div>
+              <p className="reference-kicker">{locale === "ar" ? "تسوقي حسب العناية" : "SHOP BY CARE"}</p>
+              <h2>{locale === "ar" ? "أقسام العناية والمنتجات" : "Care Categories"}</h2>
+            </div>
+            <Link href="/shop" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[0.68rem] sm:text-xs">{locale === "ar" ? "عرض كل المنتجات" : "View all products"} <ArrowRight className="size-3.5 rtl:rotate-180" /></Link>
+          </div>
+
+          <div className="care-home-grid" aria-label={locale === "ar" ? "أقسام العناية" : "Care categories"}>
+            {careCards.map((care) => {
+              const isAvailable = care.productCount > 0;
+              const title = locale === "ar" ? care.nameAr : care.nameEn;
+
+              const cardInner = (
+                <>
+                  {care.image ? (
+                    care.mobileImage ? (
+                      <div className="curated-collection-cover">
+                        <Image
+                          src={care.mobileImage}
+                          alt={title}
+                          fill
+                          quality={100}
+                          sizes="50vw"
+                          className="curated-collection-cover-image is-cropped care-mobile-cover-image md:hidden"
+                        />
+                        <Image
+                          src={care.image}
+                          alt={title}
+                          fill
+                          quality={100}
+                          sizes="(max-width: 1023px) 50vw, 33vw"
+                          className="curated-collection-cover-image is-cropped hidden md:block"
+                        />
+                      </div>
+                    ) : (
+                      <CuratedCollectionCover
+                        image={care.image}
+                        alt={title}
+                        fit="cover"
+                        sizes="(max-width: 767px) 50vw, 33vw"
+                      />
+                    )
+                  ) : (
+                    <div
+                      className="curated-collection-cover care-coming-soon-backdrop flex items-center justify-center"
+                      aria-hidden="true"
+                    >
+                      <div className="flex flex-col items-center gap-1.5 opacity-50">
+                        <span className="font-serif text-xl tracking-[0.28em] text-[#f5cfa0] uppercase">REEVITA</span>
+                        <span className="h-px w-12 bg-[#f5cfa0]/60" />
+                      </div>
+                    </div>
+                  )}
+                  {isAvailable && <span className="curated-card-shine" aria-hidden="true" />}
+                  <div className="curated-card-badge">
+                    {isAvailable ? (
+                      <>
+                        <span>{locale === "ar" ? `${care.productCount} منتجات` : `${care.productCount} PRODUCTS`}</span>
+                        <span className="curated-card-badge-dot" aria-hidden="true">•</span>
+                        <span className="curated-card-badge-accent">
+                          {locale === "ar" ? `${care.lineCount} أقسام` : `${care.lineCount} LINES`}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="curated-card-badge-accent">
+                        {locale === "ar" ? "قريباً" : "COMING SOON"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="curated-home-card-copy">
+                    <span className="curated-home-card-title">{title}</span>
+                    <span className="curated-home-card-link">
+                      {isAvailable ? (
+                        <>
+                          <span>{locale === "ar" ? "تصفح المنتجات" : "Explore products"}</span>
+                          <ArrowRight className="curated-card-arrow size-4 rtl:rotate-180" aria-hidden />
+                        </>
+                      ) : (
+                        <span>{locale === "ar" ? "قريباً في ريفيتا" : "Coming soon"}</span>
+                      )}
+                    </span>
+                  </div>
+                </>
+              );
+
+              return isAvailable ? (
+                <Link key={care.slug} href={`/care/${care.slug}`} className="curated-home-card care-home-card group">
+                  {cardInner}
+                </Link>
+              ) : (
+                <div key={care.slug} className="curated-home-card care-home-card is-coming-soon" aria-disabled="true">
+                  {cardInner}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+        </ScrollReveal>
+
+        <ScrollReveal>
+        <section id="best-sellers" className="reference-container scroll-mt-20 py-10 md:py-14">
+          <div className="mb-7 flex items-end justify-between gap-4">
             <div>
               <p className="reference-kicker">{locale === "ar" ? "مختاراتنا" : "OUR COLLECTION"}</p>
               <h2>{locale === "ar" ? "الأكثر مبيعاً" : "Best Sellers"}</h2>
             </div>
-            <Link href="/shop" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[0.68rem] sm:text-xs">{locale === "ar" ? "عرض كل المنتجات" : "View all products"} <ArrowRight className="size-3.5 rtl:rotate-180" /></Link>
+            <Link href="/shop" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[0.68rem] sm:text-xs">
+              {locale === "ar" ? "عرض كل المنتجات" : "View all products"} <ArrowRight className="size-3.5 rtl:rotate-180" />
+            </Link>
           </div>
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
             {groupedBestSellers.map((variants, index) => (
               <ScrollReveal key={variants[0]!.categorySlug} className="h-full" delayMs={index * 55}>
-              <div className="reference-product-card">
-                <GroupedProductCard products={variants} />
-              </div>
+                <div className="reference-product-card">
+                  <GroupedProductCard products={variants} />
+                </div>
               </ScrollReveal>
             ))}
           </div>
@@ -158,7 +277,7 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
         <section id="story" className="reference-container scroll-mt-20 pb-12 md:pb-16">
           <div className="reference-story">
             <div className="reference-story-media">
-              <Image src={storyImage} alt="REEVITA Ruby Musk hair mist" fill quality={100} sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1200px) 50vw, 38rem" loading="lazy" placeholder="blur" blurDataURL={blurForSlug("story")} className="object-cover" />
+              <Image src={storyImage} alt="REEVITA Cosmetics complete body and hair care lineup" fill quality={100} sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1200px) 50vw, 38rem" loading="lazy" className="object-cover" />
             </div>
             <div className="reference-story-copy">
               <p className="reference-kicker">{locale === "ar" ? "فلسفتنا" : "OUR PHILOSOPHY"}</p>

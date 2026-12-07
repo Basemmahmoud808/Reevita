@@ -3277,3 +3277,75 @@ body {
     border-radius: 0;
   }
 }
+
+.care-home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.curated-home-card.care-home-card {
+  aspect-ratio: 2 / 3;
+}
+
+.curated-home-card.care-home-card.is-coming-soon {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  cursor: default;
+  opacity: 1;
+}
+
+.curated-home-card.care-home-card .care-mobile-cover-image {
+  transform: scale(1.04);
+}
+
+.curated-home-card.care-home-card:hover .care-mobile-cover-image {
+  transform: scale(1.075);
+}
+
+.curated-home-card.care-home-card .curated-home-card-copy {
+  padding: 1.5rem 0.75rem 0.75rem;
+}
+
+.care-coming-soon-backdrop {
+  background: linear-gradient(135deg, #3c1125 0%, #6e2144 55%, #260816 100%) !important;
+}
+
+@media (min-width: 768px) {
+  .care-home-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .curated-home-card.care-home-card {
+    aspect-ratio: 16 / 9;
+  }
+
+  .curated-home-card.care-home-card.is-coming-soon {
+    grid-column: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .curated-home-card.care-home-card .curated-home-card-copy {
+    padding: 1.65rem 0.95rem 0.8rem;
+  }
+}
+
+.curated-home-card.care-home-card.is-coming-soon:hover {
+  transform: none;
+  box-shadow: 0 14px 32px -20px rgba(130, 35, 77, 0.28) !important;
+}
+
+.curated-home-card.care-home-card.is-coming-soon:hover .curated-collection-cover-image {
+  transform: none;
+}
+
+.reference-story-media {
+  aspect-ratio: 16 / 9;
+}
+
+.reference-story-media img {
+  object-fit: cover !important;
+  object-position: center !important;
+  padding: 0 !important;
+}

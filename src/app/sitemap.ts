@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { CARE_CATEGORIES } from "@/lib/care-categories";
 import { getCollections, getProducts } from "@/lib/data/catalog";
 import { siteUrl } from "@/lib/env";
 
@@ -15,6 +16,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/contact`, changeFrequency: "monthly", priority: 0.5 },
   ];
 
+  const careRoutes: MetadataRoute.Sitemap = CARE_CATEGORIES.filter(
+    (care) => care.slug !== "skincare",
+  ).map((care) => ({
+    url: `${siteUrl}/care/${care.slug}`,
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
+
   const collectionRoutes: MetadataRoute.Sitemap = collections.map((collection) => ({
     url: `${siteUrl}/collections/${collection.slug}`,
     changeFrequency: "weekly",
@@ -28,5 +37,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(),
   }));
 
-  return [...staticRoutes, ...collectionRoutes, ...productRoutes];
+  return [...staticRoutes, ...careRoutes, ...collectionRoutes, ...productRoutes];
 }
