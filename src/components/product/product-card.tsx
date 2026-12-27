@@ -7,6 +7,7 @@ import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { blurForSlug } from "@/lib/images";
 import { cn } from "@/lib/format";
+import { getProductOfferRule } from "@/lib/promotions";
 import type { Product } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
 import { productScentLabel } from "@/lib/product-labels";
@@ -68,6 +69,7 @@ function ProductImage({ product, priority }: { product: Product; priority: boole
 export function ProductCard({ product, priority = false, className }: { product: Product; priority?: boolean; className?: string; groupName?: string }) {
   const { t, locale } = useI18n();
   const scentName = productScentLabel(product, locale);
+  const offerRule = getProductOfferRule(product.slug);
 
   return (
     <article className={cn("group relative flex flex-col", className)}>
@@ -95,6 +97,11 @@ export function ProductCard({ product, priority = false, className }: { product:
           <Price price={product.price} compareAtPrice={product.compareAtPrice} />
           <span className="whitespace-nowrap text-[0.68rem] font-semibold text-muted">{product.size}</span>
         </div>
+        {offerRule && (
+          <p className="mt-1.5 inline-flex w-fit items-center rounded-full bg-[#f8e2ea] px-2 py-0.5 text-[0.62rem] font-bold text-[#6e1b40]">
+            {locale === "en" ? offerRule.shortTagEn : offerRule.shortTagAr}
+          </p>
+        )}
       </div>
     </article>
   );
@@ -106,6 +113,7 @@ export function GroupedProductCard({ products, priority = false, className }: { 
   const product = products[0];
   if (!product) return null;
   const scentName = productScentLabel(product, locale);
+  const offerRule = getProductOfferRule(product.slug);
 
   return (
     <article className={cn("group relative flex flex-col", className)}>
@@ -131,6 +139,11 @@ export function GroupedProductCard({ products, priority = false, className }: { 
           <Price price={product.price} compareAtPrice={product.compareAtPrice} />
           <span className="whitespace-nowrap text-[0.68rem] font-semibold text-muted">{product.size}</span>
         </div>
+        {offerRule && (
+          <p className="mt-1.5 inline-flex w-fit items-center rounded-full bg-[#f8e2ea] px-2 py-0.5 text-[0.62rem] font-bold text-[#6e1b40]">
+            {locale === "en" ? offerRule.shortTagEn : offerRule.shortTagAr}
+          </p>
+        )}
       </div>
     </article>
   );

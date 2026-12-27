@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, MessageCircle, ShoppingBag, Star } from "lucide-react";
+import { Check, MessageCircle, ShoppingBag, Star, Tag, Truck } from "lucide-react";
 import { useCart, type AddableProduct } from "@/components/cart/cart-provider";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { Price } from "@/components/ui/price";
 import { brand } from "@/lib/catalog";
 import { siteUrl } from "@/lib/env";
 import { formatEGP } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
+import { calculateProductOfferDiscount, getProductOfferRule } from "@/lib/promotions";
 
 export function ProductPurchase({ product, rating = 0, reviews = 0 }: { product: AddableProduct; rating?: number; reviews?: number }) {
   const { addItem, openCart } = useCart();
+  const { locale } = useI18n();
   const [quantity, setQuantity] = useState(1);
   const [selection, setSelection] = useState({ baseProductId: product.id, selectedProductId: product.id });
   const [added, setAdded] = useState(false);
@@ -31,6 +34,10 @@ export function ProductPurchase({ product, rating = 0, reviews = 0 }: { product:
     stockStatus: selectedOption.stockStatus,
   };
   const outOfStock = selectedProduct.stockStatus === "out_of_stock";
+  const offerRule = getProductOfferRule(selectedProduct.slug);
+  const lineOffer = calculateProductOfferDiscount([{ slug: selectedProduct.slug, quantity }]);
+  const rawLineTotal = selectedProduct.price * quantity;
+  const lineTotal = Math.max(0, rawLineTotal - lineOffer.discountAmount);
 
   function handleAdd() {
     addItem(selectedProduct, quantity);
@@ -52,6 +59,62 @@ export function ProductPurchase({ product, rating = 0, reviews = 0 }: { product:
         )}
       </div>
       <div className="product-detail-divider" aria-hidden />
+
+      {offerRule && (
+        <div className="rounded-2xl border border-[#ebc4d3] bg-[#fdf3f7] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-[#6e1b40]">
+              <Tag className="size-3.5 shrink-0" aria-hidden />
+              {locale === "ar" ? offerRule.labelAr : offerRule.labelEn}
+            </p>
+            {offerRule.freeShipping && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[0.65rem] font-bold text-white">
+                <Truck className="size-3" aria-hidden />
+                {locale === "ar" ? "شحن مجاني" : "Free Shipping"}
+              </span>
+            )}
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setQuantity(1)}
+              aria-pressed={quantity === 1}
+              className={`rounded-xl border px-3 py-2 text-start text-xs transition-colors ${
+                quantity === 1
+                  ? "border-[#82234d] bg-[#82234d] text-white"
+                  : "border-[#ebc4d3] bg-white text-plum hover:border-[#82234d]/60"
+              }`}
+            >
+              <span className="block font-bold">
+                {locale === "ar" ? "1 قطعة" : "1 piece"}
+              </span>
+              <span className="mt-0.5 block opacity-90">{formatEGP(offerRule.singlePrice)}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setQuantity(offerRule.bundleQty)}
+              aria-pressed={quantity === offerRule.bundleQty}
+              className={`rounded-xl border px-3 py-2 text-start text-xs transition-colors ${
+                quantity === offerRule.bundleQty
+                  ? "border-[#82234d] bg-[#82234d] text-white"
+                  : "border-[#ebc4d3] bg-white text-plum hover:border-[#82234d]/60"
+              }`}
+            >
+              <span className="block font-bold">
+                {locale === "ar"
+                  ? `${offerRule.bundleQty} قطع (عرض خاص)`
+                  : `${offerRule.bundleQty} pieces (Offer)`}
+              </span>
+              <span className="mt-0.5 block opacity-90">
+                {formatEGP(offerRule.bundlePrice)}{" "}
+                <span className={quantity === offerRule.bundleQty ? "text-[#f5cfa0]" : "text-emerald-700"}>
+                  ({locale === "ar" ? `وفر ${formatEGP(offerRule.savingPerBundle)}` : `Save ${formatEGP(offerRule.savingPerBundle)}`})
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {options.length > 1 && (
         <fieldset>
@@ -87,7 +150,7 @@ export function ProductPurchase({ product, rating = 0, reviews = 0 }: { product:
           className="btn btn-primary flex-1"
         >
           {added ? <Check className="size-4" aria-hidden /> : <ShoppingBag className="size-4" aria-hidden />}
-          {outOfStock ? "Temporarily out of stock" : added ? "Added to bag" : `Add to bag — ${formatEGP(selectedProduct.price * quantity)}`}
+          {outOfStock ? "Temporarily out of stock" : added ? "Added to bag" : `Add to bag — ${formatEGP(lineTotal)}`}
         </button>
         <Link
           href={`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(waMessage)}`}

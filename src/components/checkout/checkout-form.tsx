@@ -17,7 +17,7 @@ export function CheckoutForm({
   governorates: Governorate[];
   isDemo: boolean;
 }) {
-  const { lines, giftQuantities, giftDiscountAmount, curatedOffers, subtotal, bundleDiscountAmount, volumeDiscountAmount, volumeDiscountPercent, subtotalAfterDiscount, ready } = useCart();
+  const { lines, giftQuantities, curatedOffers, subtotal, discountAmount, hasFreeShipping, subtotalAfterDiscount, ready } = useCart();
   const [state, formAction, pending] = useActionState<CheckoutFormState | null, FormData>(
     placeOrderAction,
     null,
@@ -61,7 +61,7 @@ export function CheckoutForm({
   }, [ready, lines, subtotalAfterDiscount]);
 
   const shippingFee = governorate
-    ? subtotal >= governorate.freeShippingThreshold
+    ? hasFreeShipping
       ? 0
       : governorate.shippingCost
     : 0;
@@ -398,22 +398,10 @@ export function CheckoutForm({
                 <dt className="text-muted">المجموع الفرعي</dt>
                 <dd className="font-semibold text-plum">{formatEGP(subtotal)}</dd>
               </div>
-              {volumeDiscountAmount > 0 && (
+              {discountAmount > 0 && (
                 <div className="flex items-center justify-between text-emerald-800">
-                  <dt>خصم الشراء المتعدد ({volumeDiscountPercent}%)</dt>
-                  <dd className="font-bold">−{formatEGP(volumeDiscountAmount)}</dd>
-                </div>
-              )}
-              {giftDiscountAmount > 0 && (
-                <div className="flex items-center justify-between text-emerald-800">
-                  <dt>White Friday gifts</dt>
-                  <dd className="font-bold">−{formatEGP(giftDiscountAmount)}</dd>
-                </div>
-              )}
-              {bundleDiscountAmount > 0 && (
-                <div className="flex items-center justify-between text-emerald-800">
-                  <dt>توفير المجموعات</dt>
-                  <dd className="font-bold">−{formatEGP(bundleDiscountAmount)}</dd>
+                  <dt>خصم العروض</dt>
+                  <dd className="font-bold">−{formatEGP(discountAmount)}</dd>
                 </div>
               )}
               <div className="flex items-center justify-between">

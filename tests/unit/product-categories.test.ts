@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { categories, featuredCollections, staticProducts } from "@/lib/catalog";
+import { calculateProductOfferDiscount, cartHasFreeShippingProduct } from "@/lib/promotions";
 
-test("catalog exposes exactly six product categories", () => {
+test("catalog exposes exactly seven product categories", () => {
   assert.deepEqual(categories.map((category) => category.nameEn).sort(), [
     "Shampoo",
     "Body Lotion",
@@ -10,6 +11,7 @@ test("catalog exposes exactly six product categories", () => {
     "Body Splash",
     "Hair Mist",
     "Shower Gel",
+    "Skincare",
   ].sort());
 });
 
@@ -19,7 +21,7 @@ test("every static product belongs to one known category", () => {
   assert.ok(staticProducts.every((product) => knownSlugs.has(product.categorySlug)));
   assert.deepEqual(
     Object.fromEntries(categories.map((category) => [category.slug, staticProducts.filter((product) => product.categorySlug === category.slug).length])),
-    { shampoo: 3, "body-lotion": 3, "body-butter": 6, "body-splash": 6, "hair-mist": 3, "shower-gel": 3 },
+    { shampoo: 3, "body-lotion": 3, "body-butter": 6, "body-splash": 6, "hair-mist": 3, "shower-gel": 3, skincare: 1 },
   );
 });
 
@@ -38,7 +40,7 @@ test("featured bundle membership and totals match verified catalog data", () => 
   assert.equal(completeCare.purchaseReady, true);
   assert.deepEqual(completeCare.missingProducts ?? [], []);
   assert.equal(completeCare.productIds?.length, 17);
-  assert.equal(completeCare.productIds?.reduce((total, id) => total + (productsById.get(id)?.price ?? 0), 0), 4400);
+  assert.equal(completeCare.productIds?.reduce((total, id) => total + (productsById.get(id)?.price ?? 0), 0), 3580);
 
   const hairCare = bundles.get("hair-care-duo-bundle");
   assert.ok(hairCare);
@@ -55,5 +57,21 @@ test("featured bundle membership and totals match verified catalog data", () => 
     "shampoo-bubble-gum",
     "hair-mist-sexy",
   ]);
-  assert.equal(hairCare.productIds?.reduce((total, id) => total + (productsById.get(id)?.price ?? 0), 0), 1320);
+  assert.equal(hairCare.productIds?.reduce((total, id) => total + (productsById.get(id)?.price ?? 0), 0), 1200);
+});
+
+test("multi-buy product offers and Whitening Cream free shipping rules calculate accurately", () => {
+  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 3 }]).discountAmount, 200);
+  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 2 }]).discountAmount, 0);
+  assert.equal(calculateProductOfferDiscount([{ slug: "shampoo-dove", quantity: 1 }, { slug: "shampoo-blueberry", quantity: 1 }]).discountAmount, 100);
+  assert.equal(calculateProductOfferDiscount([{ slug: "shower-gel-dove", quantity: 2 }]).discountAmount, 85);
+  assert.equal(calculateProductOfferDiscount([{ slug: "body-butter-queen", quantity: 2 }]).discountAmount, 200);
+  assert.equal(calculateProductOfferDiscount([{ slug: "body-butter-queen-100", quantity: 2 }]).discountAmount, 0);
+  assert.equal(calculateProductOfferDiscount([{ slug: "body-lotion-sexy", quantity: 2 }]).discountAmount, 40);
+  assert.equal(calculateProductOfferDiscount([{ slug: "body-splash-queen", quantity: 2 }]).discountAmount, 90);
+  assert.equal(calculateProductOfferDiscount([{ slug: "body-splash-queen-120", quantity: 2 }]).discountAmount, 50);
+  assert.equal(calculateProductOfferDiscount([{ slug: "hair-mist-ruby-musk", quantity: 2 }]).discountAmount, 100);
+
+  assert.equal(cartHasFreeShippingProduct([{ slug: "whitening-cream-sensitive-area" }]), true);
+  assert.equal(cartHasFreeShippingProduct([{ slug: "shampoo-dove" }, { slug: "body-butter-queen" }]), false);
 });

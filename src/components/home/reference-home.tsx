@@ -57,7 +57,7 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
   );
 
   const groupedBestSellers = useMemo(() => {
-    const categoryOrder = ["shampoo", "body-lotion", "body-butter", "body-splash", "hair-mist", "shower-gel"];
+    const categoryOrder = ["skincare", "shampoo", "body-lotion", "body-butter", "body-splash", "hair-mist", "shower-gel"];
     return categoryOrder
       .map((categorySlug) =>
         products.filter((product) => product.categorySlug === categorySlug && product.isPrimarySizeOption),

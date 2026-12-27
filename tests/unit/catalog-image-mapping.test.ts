@@ -10,10 +10,18 @@ test("static product images match the product packaging mapping", () => {
     assert.equal(existsSync(`public${imageUrl}`), true, `${product.slug} image asset exists on disk (${imageUrl})`);
   }
 
-  assert.equal(staticProducts.length, 24);
+  assert.equal(staticProducts.length, 25);
   assert.equal(staticProducts.find((product) => product.slug === "body-butter-sexy")?.size, "200 جم");
   assert.equal(staticProducts.find((product) => product.slug === "body-butter-sexy-100")?.size, "100 جم");
-  assert.equal(staticProducts.find((product) => product.slug === "body-butter-sexy")?.price, 320);
+  assert.equal(staticProducts.find((product) => product.slug === "body-butter-sexy")?.price, 300);
   assert.equal(staticProducts.find((product) => product.slug === "body-butter-sexy-100")?.price, 200);
+  assert.equal(staticProducts.find((product) => product.slug === "shampoo-dove")?.price, 200);
+  assert.equal(staticProducts.find((product) => product.slug === "shower-gel-dove")?.price, 170);
+  assert.equal(staticProducts.find((product) => product.slug === "body-lotion-queen")?.price, 170);
+  assert.equal(staticProducts.find((product) => product.slug === "body-splash-queen")?.price, 220);
+  assert.equal(staticProducts.find((product) => product.slug === "body-splash-queen-120")?.price, 150);
+  assert.equal(staticProducts.find((product) => product.slug === "hair-mist-queen")?.price, 200);
+  assert.equal(staticProducts.find((product) => product.slug === "whitening-cream-sensitive-area")?.price, 200);
+  assert.equal(staticProducts.find((product) => product.slug === "whitening-cream-sensitive-area")?.size, "50 جم");
   assert.equal(staticProducts.find((product) => product.slug === "shower-gel-dove")?.nameEn, "REEVITA Shower Gel");
 });

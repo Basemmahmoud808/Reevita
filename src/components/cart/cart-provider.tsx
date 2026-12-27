@@ -9,10 +9,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { brand } from "@/lib/catalog";
+import { brand, getStaticProduct } from "@/lib/catalog";
 import { canonicalProductNames } from "@/lib/product-names";
 import { getCuratedOfferDefinition } from "@/lib/curated-collections";
-import { freeGiftSlots, PROMOTIONAL_DISCOUNTS_ENABLED } from "@/lib/promotions";
+import {
+  calculateProductOfferDiscount,
+  cartHasFreeShippingProduct,
+  PROMOTIONAL_DISCOUNTS_ENABLED,
+} from "@/lib/promotions";
 import type { CartLine, Product } from "@/lib/types";
 import { useToast } from "@/components/ui/toast";
 import { META_CURRENCY, toMetaValue, trackMetaEvent } from "@/lib/analytics/meta-pixel";
@@ -46,16 +50,10 @@ interface CartState {
   giftQuantities: Record<string, number>;
 }
 
-function calculateGiftQuantities(lines: CartLine[], giftSlots: number) {
-  const gifts: Record<string, number> = {};
-  let remaining = giftSlots;
-  for (const line of [...lines].sort((a, b) => a.price - b.price)) {
-    if (remaining === 0) break;
-    const quantity = Math.min(line.quantity, remaining);
-    if (quantity > 0) gifts[line.productId] = quantity;
-    remaining -= quantity;
-  }
-  return gifts;
+function calculateGiftQuantities(_lines: CartLine[], _giftSlots: number) {
+  void _lines;
+  void _giftSlots;
+  return {} as Record<string, number>;
 }
 
 interface CartContextValue {
@@ -71,6 +69,7 @@ interface CartContextValue {
   giftQuantities: Record<string, number>;
   giftCount: number;
   giftSlots: number;
+  hasFreeShipping: boolean;
   subtotalAfterDiscount: number;
   freeShippingRemaining: number;
   freeShippingThreshold: number;
@@ -107,8 +106,10 @@ function sanitizeLines(value: unknown): CartLine[] {
     .slice(0, 30)
     .map((line) => {
       const names = canonicalProductNames({ slug: line.slug, nameAr: line.nameAr });
+      const catalogProduct = getStaticProduct(line.slug);
       return {
         ...line,
+        price: catalogProduct?.price ?? line.price,
         nameAr: names.nameAr,
         quantity: Math.min(Math.max(1, Math.round(line.quantity)), MAX_QUANTITY),
         maxQuantity: MAX_QUANTITY,
@@ -194,8 +195,13 @@ function sanitizeCart(value: unknown): CartState {
 
 function getDiscountBreakdown(offers: CuratedOfferSelection[], lines: CartLine[]) {
   void offers;
-  void lines;
-  return { discountAmount: 0, bundleDiscountAmount: 0, volumeDiscountAmount: 0, volumeDiscountPercent: 0 };
+  const offerResult = calculateProductOfferDiscount(lines);
+  return {
+    discountAmount: offerResult.discountAmount,
+    bundleDiscountAmount: 0,
+    volumeDiscountAmount: offerResult.discountAmount,
+    volumeDiscountPercent: 0,
+  };
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -398,33 +404,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const discounts = useMemo(() => getDiscountBreakdown(curatedOffers, lines), [curatedOffers, lines]);
   const { discountAmount, bundleDiscountAmount, volumeDiscountAmount, volumeDiscountPercent } = discounts;
   const count = useMemo(() => lines.reduce((sum, line) => sum + line.quantity, 0), [lines]);
-  const giftSlots = freeGiftSlots(count);
+  const giftSlots = 0;
   const giftQuantities = useMemo(
     () => calculateGiftQuantities(lines, giftSlots),
     [lines, giftSlots],
   );
-  const giftCount = Object.values(giftQuantities).reduce((sum, quantity) => sum + quantity, 0);
-  const giftDiscountAmount = useMemo(
-    () => lines.reduce((sum, line) => sum + line.price * (giftQuantities[line.productId] ?? 0), 0),
-    [lines, giftQuantities],
-  );
-  const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount - giftDiscountAmount);
+  const giftCount = 0;
+  const giftDiscountAmount = 0;
+  const hasFreeShipping = useMemo(() => cartHasFreeShippingProduct(lines), [lines]);
+  const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
   const setGiftQuantity = useCallback((productId: string, quantity: number) => {
-    setCart((current) => {
-      const line = current.lines.find((item) => item.productId === productId);
-      if (!line) return current;
-      const otherGifts = Object.entries(current.giftQuantities)
-        .filter(([id]) => id !== productId)
-        .reduce((sum, [, value]) => sum + value, 0);
-      const nextQuantity = Math.min(line.quantity, Math.max(0, Math.min(quantity, giftSlots - otherGifts)));
-      return {
-        ...current,
-        giftQuantities: { ...current.giftQuantities, [productId]: nextQuantity },
-      };
-    });
-  }, [giftSlots]);
+    void productId;
+    void quantity;
+  }, []);
   const freeShippingThreshold = brand.freeShippingThreshold;
-  const freeShippingRemaining = Math.max(0, freeShippingThreshold - subtotal);
+  const freeShippingRemaining = hasFreeShipping ? 0 : Math.max(1, freeShippingThreshold);
 
   const value = useMemo(
     () => ({
@@ -440,6 +434,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       giftQuantities,
       giftCount,
       giftSlots,
+      hasFreeShipping,
       subtotalAfterDiscount,
       freeShippingRemaining,
       freeShippingThreshold,
@@ -468,6 +463,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       giftQuantities,
       giftCount,
       giftSlots,
+      hasFreeShipping,
       subtotalAfterDiscount,
       freeShippingRemaining,
       freeShippingThreshold,

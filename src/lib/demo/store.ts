@@ -10,8 +10,7 @@ import type {
   Collection,
 } from "@/lib/types";
 import { STATUS_META } from "@/lib/orders/status";
-import { getCuratedOfferDefinition } from "@/lib/curated-collections";
-import { freeGiftSlots, PROMOTIONAL_DISCOUNTS_ENABLED } from "@/lib/promotions";
+import { calculateProductOfferDiscount, cartHasFreeShippingProduct } from "@/lib/promotions";
 
 /**
  * Demo mode store.
@@ -250,45 +249,11 @@ export function demoPlaceOrder(input: {
   });
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const giftItemsById = new Map((input.giftItems ?? []).map((item) => [item.product_id, item.quantity]));
-  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const giftCount = [...giftItemsById.values()].reduce((sum, quantity) => sum + quantity, 0);
-  if (giftCount > freeGiftSlots(itemCount)) throw new Error("INVALID_GIFT_SELECTION: Too many free gifts selected");
-  for (const [productId, quantity] of giftItemsById) {
-    const item = items.find(({ product }) => product.id === productId);
-    if (!item || quantity < 1 || quantity > item.quantity) throw new Error("INVALID_GIFT_SELECTION: Gift selection does not match the bag");
-  }
-  const giftDiscount = [...giftItemsById].reduce((sum, [productId, quantity]) => {
-    const item = items.find(({ product }) => product.id === productId);
-    return sum + (item?.product.price ?? 0) * quantity;
-  }, 0);
-  const quantitiesBySlug = new Map(items.map(({ product, quantity }) => [product.slug, quantity]));
-  const claimedBySlug = new Map<string, number>();
-  const coveredBySlug = new Map<string, number>();
-  let discountAmount = giftDiscount;
-  for (const offer of PROMOTIONAL_DISCOUNTS_ENABLED ? (input.curatedOffers ?? []) : []) {
-    const definition = getCuratedOfferDefinition(offer.offerKey);
-    if (!definition || offer.quantity < 1 || offer.quantity > 10) throw new Error("INVALID_BUNDLE_OFFER: Invalid collection discount");
-    const requirements = new Map<string, number>();
-    for (const slug of definition.productSlugs) requirements.set(slug, (requirements.get(slug) ?? 0) + offer.quantity);
-    for (const [slug, required] of requirements) {
-      const next = (claimedBySlug.get(slug) ?? 0) + required;
-      if (next > (quantitiesBySlug.get(slug) ?? 0)) throw new Error("INVALID_BUNDLE_OFFER: Collection contents do not match the bag");
-      claimedBySlug.set(slug, next);
-      coveredBySlug.set(slug, (coveredBySlug.get(slug) ?? 0) + required);
-    }
-    const productBySlug = new Map(items.map(({ product }) => [product.slug, product]));
-    const offerTotal = definition.productSlugs.reduce((sum, slug) => sum + (productBySlug.get(slug)?.price ?? 0), 0) * offer.quantity;
-    discountAmount += Math.round(offerTotal * definition.discountPercent / 100);
-  }
-  if (PROMOTIONAL_DISCOUNTS_ENABLED) {
-    const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-    const volumeDiscountPercent = itemCount >= 3 ? 15 : itemCount === 2 ? 11 : 0;
-    const uncoveredSubtotal = items.reduce((sum, item) =>
-      sum + item.product.price * Math.max(0, item.quantity - (coveredBySlug.get(item.product.slug) ?? 0)), 0);
-    discountAmount += Math.round(uncoveredSubtotal * volumeDiscountPercent / 100);
-  }
-  const shippingFee = subtotal >= governorate.freeShippingThreshold ? 0 : governorate.shippingCost;
+  const { discountAmount } = calculateProductOfferDiscount(
+    items.map(({ product, quantity }) => ({ slug: product.slug, quantity })),
+  );
+  const hasFreeShipping = cartHasFreeShippingProduct(items.map(({ product }) => ({ slug: product.slug })));
+  const shippingFee = hasFreeShipping ? 0 : governorate.shippingCost;
   const total = subtotal - discountAmount + shippingFee;
   orderSequence += 1;
   const createdAt = new Date().toISOString();

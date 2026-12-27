@@ -7,7 +7,7 @@ import { CartLineItem } from "@/components/cart/cart-line-item";
 import { formatEGP } from "@/lib/format";
 
 export function CartPageContent() {
-  const { lines, subtotal, giftDiscountAmount, bundleDiscountAmount, volumeDiscountAmount, volumeDiscountPercent, subtotalAfterDiscount, count, freeShippingRemaining, freeShippingThreshold, ready } = useCart();
+  const { lines, subtotal, discountAmount, hasFreeShipping, subtotalAfterDiscount, count, ready } = useCart();
 
   if (!ready) {
     return (
@@ -41,8 +41,6 @@ export function CartPageContent() {
     );
   }
 
-  const progress = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
-
   return (
     <div className="container-luxe py-10 md:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
@@ -74,28 +72,16 @@ export function CartPageContent() {
                 <dt className="text-muted">Subtotal</dt>
                 <dd className="font-bold text-plum">{formatEGP(subtotal)}</dd>
               </div>
-              {giftDiscountAmount > 0 && (
+              {discountAmount > 0 && (
                 <div className="flex items-center justify-between text-emerald-800">
-                  <dt>White Friday gifts</dt>
-                  <dd className="font-bold">−{formatEGP(giftDiscountAmount)}</dd>
-                </div>
-              )}
-              {volumeDiscountAmount > 0 && (
-                <div className="flex items-center justify-between text-emerald-800">
-                  <dt>Multi-buy discount ({volumeDiscountPercent}%)</dt>
-                  <dd className="font-bold">−{formatEGP(volumeDiscountAmount)}</dd>
-                </div>
-              )}
-              {bundleDiscountAmount > 0 && (
-                <div className="flex items-center justify-between text-emerald-800">
-                  <dt>Bundle savings</dt>
-                  <dd className="font-bold">−{formatEGP(bundleDiscountAmount)}</dd>
+                  <dt>Offer savings</dt>
+                  <dd className="font-bold">−{formatEGP(discountAmount)}</dd>
                 </div>
               )}
               <div className="flex items-center justify-between">
                 <dt className="text-muted">Shipping</dt>
                 <dd className="font-semibold text-plum">
-                  {freeShippingRemaining === 0 ? "Free" : "Calculated at checkout"}
+                  {hasFreeShipping ? "Free" : "Calculated at checkout"}
                 </dd>
               </div>
               <div className="flex items-center justify-between border-t border-line pt-3">
@@ -104,21 +90,18 @@ export function CartPageContent() {
               </div>
             </dl>
 
-            {freeShippingRemaining > 0 ? (
+            {hasFreeShipping ? (
+              <p className="mt-5 flex items-center gap-2 rounded-xl bg-emerald-50 p-3.5 text-[0.72rem] font-bold text-emerald-800">
+                <Truck className="size-4" aria-hidden />
+                Free shipping unlocked (Whitening Cream Sensitive Area)
+              </p>
+            ) : (
               <div className="mt-5 rounded-xl bg-cream/70 p-3.5">
                 <p className="flex items-center gap-2 text-[0.72rem] font-bold text-plum">
                   <Truck className="size-4 text-gold-deep" aria-hidden />
-                  Add {formatEGP(freeShippingRemaining)} for free shipping
+                  Free shipping is available with Whitening Cream only
                 </p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-                  <div className="h-full rounded-full bg-gold" style={{ width: `${progress}%` }} />
-                </div>
               </div>
-            ) : (
-              <p className="mt-5 flex items-center gap-2 rounded-xl bg-gold/10 p-3.5 text-[0.72rem] font-bold text-gold-deep">
-                <Truck className="size-4" aria-hidden />
-                Your order qualifies for free shipping
-              </p>
             )}
 
             <Link href="/checkout" className="btn btn-primary mt-5 w-full">

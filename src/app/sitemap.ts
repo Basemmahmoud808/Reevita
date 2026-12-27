@@ -16,9 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/contact`, changeFrequency: "monthly", priority: 0.5 },
   ];
 
-  const careRoutes: MetadataRoute.Sitemap = CARE_CATEGORIES.filter(
-    (care) => care.slug !== "skincare",
-  ).map((care) => ({
+  const careRoutes: MetadataRoute.Sitemap = CARE_CATEGORIES.map((care) => ({
     url: `${siteUrl}/care/${care.slug}`,
     changeFrequency: "weekly",
     priority: 0.85,

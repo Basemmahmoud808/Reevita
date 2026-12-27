@@ -16,18 +16,11 @@ export function CartDrawer() {
     count,
     subtotal,
     discountAmount,
-    giftDiscountAmount,
-    bundleDiscountAmount,
-    volumeDiscountAmount,
-    volumeDiscountPercent,
+    hasFreeShipping,
     subtotalAfterDiscount,
-    freeShippingRemaining,
-    freeShippingThreshold,
   } = useCart();
 
-  const progress = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
-  const qualified = freeShippingRemaining === 0;
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   return (
     <div
@@ -77,21 +70,20 @@ export function CartDrawer() {
         {lines.length > 0 && (
           <div className="border-b border-line bg-cream/60 px-5 py-3.5">
             <div className="flex items-center gap-2 text-xs font-bold text-plum">
-              <Truck className="size-4 text-gold-deep" aria-hidden />
-              {qualified ? (
-                <span>Free shipping unlocked</span>
+              <Truck className="size-4 shrink-0 text-gold-deep" aria-hidden />
+              {hasFreeShipping ? (
+                <span className="text-emerald-800">
+                  {locale === "ar"
+                    ? "شحن مجاني مفعّل (كريم تفتيح المناطق الحساسة)"
+                    : "Free shipping unlocked (Whitening Cream)"}
+                </span>
               ) : (
                 <span>
-                  Add <span className="text-gold-deep">{formatEGP(freeShippingRemaining)}</span> for free
-                  shipping
+                  {locale === "ar"
+                    ? "الشحن المجاني متاح مع كريم تفتيح المناطق الحساسة فقط"
+                    : "Free shipping is available with Whitening Cream only"}
                 </span>
               )}
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
-              <div
-                className="h-full rounded-full bg-gold transition-[width] duration-500"
-                style={{ width: `${progress}%` }}
-              />
             </div>
           </div>
         )}
@@ -125,25 +117,13 @@ export function CartDrawer() {
               <span className="text-muted">Subtotal</span>
               <span className="text-lg font-bold text-plum">{formatEGP(subtotal)}</span>
             </div>
-            {volumeDiscountAmount > 0 && (
+            {discountAmount > 0 && (
               <div className="mt-2 flex items-center justify-between text-sm text-emerald-800">
-                <span>Multi-buy discount ({volumeDiscountPercent}%)</span>
-                <span className="font-bold">−{formatEGP(volumeDiscountAmount)}</span>
+                <span>{locale === "ar" ? "خصم العروض" : "Offer savings"}</span>
+                <span className="font-bold">−{formatEGP(discountAmount)}</span>
               </div>
             )}
-            {bundleDiscountAmount > 0 && (
-              <div className="mt-2 flex items-center justify-between text-sm text-emerald-800">
-                <span>Bundle savings</span>
-                <span className="font-bold">−{formatEGP(bundleDiscountAmount)}</span>
-              </div>
-            )}
-            {giftDiscountAmount > 0 && (
-              <div className="mt-2 flex items-center justify-between text-sm text-emerald-800">
-                <span>White Friday gifts</span>
-                <span className="font-bold">−{formatEGP(giftDiscountAmount)}</span>
-              </div>
-            )}
-            {discountAmount + giftDiscountAmount > 0 && (
+            {discountAmount > 0 && (
               <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-sm">
                 <span className="font-bold text-plum">After discount</span>
                 <span className="font-bold text-plum">{formatEGP(subtotalAfterDiscount)}</span>
