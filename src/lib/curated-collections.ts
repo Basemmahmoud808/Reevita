@@ -18,10 +18,25 @@ export const curatedCollectionDefinitions = [
     coverSetIndex: 1,
     coverFit: "cover",
     sets: [
-      { image: "/images/curated-collections/soft-glow-bundle/set-01.jpg", aspectRatio: "1 / 1", productSlugs: ["body-lotion-queen", "body-splash-queen", "body-butter-queen"] },
+      {
+        image: "/images/curated-collections/soft-glow-bundle/set-01.jpg",
+        aspectRatio: "1 / 1",
+        productSlugs: ["body-lotion-queen", "body-splash-queen", "body-butter-queen"],
+        smallProductSlugs: ["body-lotion-queen", "body-splash-queen-120", "body-butter-queen-100"],
+      },
       { image: "/images/curated-collections/soft-glow-bundle/set-02.jpg", aspectRatio: "2 / 3", productSlugs: ["body-lotion-queen", "body-splash-queen", "body-butter-queen", "body-lotion-sexy", "body-splash-sexy", "body-butter-sexy", "body-lotion-ruby-musk", "body-splash-ruby-musk", "body-butter-ruby-musk"] },
-      { image: "/images/curated-collections/soft-glow-bundle/set-03.jpg", aspectRatio: "1 / 1", productSlugs: ["body-lotion-ruby-musk", "body-splash-ruby-musk", "body-butter-ruby-musk"] },
-      { image: "/images/curated-collections/soft-glow-bundle/set-04.jpg", aspectRatio: "1 / 1", productSlugs: ["body-lotion-sexy", "body-splash-sexy", "body-butter-sexy"] },
+      {
+        image: "/images/curated-collections/soft-glow-bundle/set-03.jpg",
+        aspectRatio: "1 / 1",
+        productSlugs: ["body-lotion-ruby-musk", "body-splash-ruby-musk", "body-butter-ruby-musk"],
+        smallProductSlugs: ["body-lotion-ruby-musk", "body-splash-ruby-musk-120", "body-butter-ruby-musk-100"],
+      },
+      {
+        image: "/images/curated-collections/soft-glow-bundle/set-04.jpg",
+        aspectRatio: "1 / 1",
+        productSlugs: ["body-lotion-sexy", "body-splash-sexy", "body-butter-sexy"],
+        smallProductSlugs: ["body-lotion-sexy", "body-splash-sexy-120", "body-butter-sexy-100"],
+      },
     ],
   },
   {

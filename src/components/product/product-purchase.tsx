@@ -49,6 +49,8 @@ export function ProductPurchase({ product, rating = 0, reviews = 0 }: { product:
 
   return (
     <div className="space-y-5">
+      <p className="product-detail-size">{selectedProduct.size}</p>
+
       <div className="product-detail-price-row">
         <Price price={selectedProduct.price} compareAtPrice={selectedProduct.compareAtPrice} size="detail" />
         {reviews > 0 && (
@@ -74,12 +76,12 @@ export function ProductPurchase({ product, rating = 0, reviews = 0 }: { product:
               </span>
             )}
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className={`mt-3 grid gap-2 ${offerRule.tiers.length >= 2 ? "grid-cols-3" : "grid-cols-2"}`}>
             <button
               type="button"
               onClick={() => setQuantity(1)}
               aria-pressed={quantity === 1}
-              className={`rounded-xl border px-3 py-2 text-start text-xs transition-colors ${
+              className={`rounded-xl border px-2.5 py-2 text-start text-xs transition-colors ${
                 quantity === 1
                   ? "border-[#82234d] bg-[#82234d] text-white"
                   : "border-[#ebc4d3] bg-white text-plum hover:border-[#82234d]/60"
@@ -90,28 +92,29 @@ export function ProductPurchase({ product, rating = 0, reviews = 0 }: { product:
               </span>
               <span className="mt-0.5 block opacity-90">{formatEGP(offerRule.singlePrice)}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setQuantity(offerRule.bundleQty)}
-              aria-pressed={quantity === offerRule.bundleQty}
-              className={`rounded-xl border px-3 py-2 text-start text-xs transition-colors ${
-                quantity === offerRule.bundleQty
-                  ? "border-[#82234d] bg-[#82234d] text-white"
-                  : "border-[#ebc4d3] bg-white text-plum hover:border-[#82234d]/60"
-              }`}
-            >
-              <span className="block font-bold">
-                {locale === "ar"
-                  ? `${offerRule.bundleQty} قطع (عرض خاص)`
-                  : `${offerRule.bundleQty} pieces (Offer)`}
-              </span>
-              <span className="mt-0.5 block opacity-90">
-                {formatEGP(offerRule.bundlePrice)}{" "}
-                <span className={quantity === offerRule.bundleQty ? "text-[#f5cfa0]" : "text-emerald-700"}>
-                  ({locale === "ar" ? `وفر ${formatEGP(offerRule.savingPerBundle)}` : `Save ${formatEGP(offerRule.savingPerBundle)}`})
+            {offerRule.tiers.map((tier) => (
+              <button
+                key={tier.qty}
+                type="button"
+                onClick={() => setQuantity(tier.qty)}
+                aria-pressed={quantity === tier.qty}
+                className={`rounded-xl border px-2.5 py-2 text-start text-xs transition-colors ${
+                  quantity === tier.qty
+                    ? "border-[#82234d] bg-[#82234d] text-white"
+                    : "border-[#ebc4d3] bg-white text-plum hover:border-[#82234d]/60"
+                }`}
+              >
+                <span className="block font-bold">
+                  {locale === "ar" ? `${tier.qty} قطع` : `${tier.qty} pieces`}
                 </span>
-              </span>
-            </button>
+                <span className="mt-0.5 block opacity-90">
+                  {formatEGP(tier.price)}
+                </span>
+                <span className={`mt-0.5 block text-[0.65rem] font-semibold ${quantity === tier.qty ? "text-[#f5cfa0]" : "text-emerald-700"}`}>
+                  {locale === "ar" ? `وفر ${formatEGP(tier.saving)}` : `Save ${formatEGP(tier.saving)}`}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       )}

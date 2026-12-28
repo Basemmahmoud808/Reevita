@@ -61,12 +61,17 @@ test("featured bundle membership and totals match verified catalog data", () => 
 });
 
 test("multi-buy product offers and Whitening Cream free shipping rules calculate accurately", () => {
-  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 3 }]).discountAmount, 200);
-  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 2 }]).discountAmount, 0);
+  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 1 }]).discountAmount, 0);
+  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 2 }]).discountAmount, 110);
+  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 3 }]).discountAmount, 260);
+  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 4 }]).discountAmount, 260);
+  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 5 }]).discountAmount, 370);
+  assert.equal(calculateProductOfferDiscount([{ slug: "whitening-cream-sensitive-area", quantity: 6 }]).discountAmount, 520);
   assert.equal(calculateProductOfferDiscount([{ slug: "shampoo-dove", quantity: 1 }, { slug: "shampoo-blueberry", quantity: 1 }]).discountAmount, 100);
   assert.equal(calculateProductOfferDiscount([{ slug: "shower-gel-dove", quantity: 2 }]).discountAmount, 85);
   assert.equal(calculateProductOfferDiscount([{ slug: "body-butter-queen", quantity: 2 }]).discountAmount, 200);
-  assert.equal(calculateProductOfferDiscount([{ slug: "body-butter-queen-100", quantity: 2 }]).discountAmount, 0);
+  assert.equal(calculateProductOfferDiscount([{ slug: "body-butter-queen-100", quantity: 2 }]).discountAmount, 100);
+  assert.equal(calculateProductOfferDiscount([{ slug: "body-butter-queen-100", quantity: 1 }, { slug: "body-butter-sexy-100", quantity: 1 }]).discountAmount, 100);
   assert.equal(calculateProductOfferDiscount([{ slug: "body-lotion-sexy", quantity: 2 }]).discountAmount, 40);
   assert.equal(calculateProductOfferDiscount([{ slug: "body-splash-queen", quantity: 2 }]).discountAmount, 90);
   assert.equal(calculateProductOfferDiscount([{ slug: "body-splash-queen-120", quantity: 2 }]).discountAmount, 50);

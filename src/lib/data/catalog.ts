@@ -6,7 +6,7 @@ import {
   getStaticCategory,
   getStaticProduct,
   staticProducts,
-  getSuppliedProductImage,
+  getSuppliedProductImages,
   categoryDescriptionsAr,
   attachProductSizeOptions,
 } from "@/lib/catalog";
@@ -63,7 +63,7 @@ function mapProduct(row: ProductRow, availability: Map<string, StockStatus>): Pr
   const images = [...(row.images ?? [])]
     .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order)
     .map((image) => ({ url: image.image_url, alt: image.alt_text ?? row.name_ar }));
-  const suppliedImage = getSuppliedProductImage(row.slug, row.name);
+  const suppliedImages = getSuppliedProductImages(row.slug, row.name);
   const names = canonicalProductNames({
     slug: row.slug,
     categorySlug: row.category?.slug ?? meta?.categorySlug,
@@ -104,7 +104,7 @@ function mapProduct(row: ProductRow, availability: Map<string, StockStatus>): Pr
     howToUseAr: row.how_to_use ?? meta?.howToUseAr ?? "",
     // Explicitly supplied product shots override the old seeded photo paths.
     // Products without a curated photo keep their current admin/DB-selected image.
-    images: suppliedImage ? [suppliedImage] : images.length > 0 ? images : (meta?.images ?? []),
+    images: suppliedImages.length > 0 ? suppliedImages : images.length > 0 ? images : (meta?.images ?? []),
     rating: meta?.rating ?? 0,
     reviews: meta?.reviews ?? 0,
     // Missing availability data is not evidence that an active product is sold out.
@@ -153,7 +153,7 @@ export const getCollections = cache(async (): Promise<Collection[]> => {
 export const getCollectionBySlug = cache(async (slug: string): Promise<{
   collection: Collection;
   products: Product[];
-  sets: { id: string; offerKey: string; image: string; aspectRatio: string; components: { slug: string; product: Product | null; quantity: number }[] }[];
+  sets: { id: string; offerKey: string; image: string; aspectRatio: string; components: { slug: string; product: Product | null; quantity: number }[]; smallComponents?: { slug: string; product: Product | null; quantity: number }[] }[];
 } | null> => {
   const collections = await getCollections();
   const collection = collections.find((item) => item.slug === slug);
@@ -171,6 +171,9 @@ export const getCollectionBySlug = cache(async (slug: string): Promise<{
       image: set.image,
       aspectRatio: set.aspectRatio,
       components: set.productSlugs.map((productSlug) => ({ slug: productSlug, product: productMap.get(productSlug) ?? null, quantity: 1 })),
+      smallComponents: "smallProductSlugs" in set && set.smallProductSlugs
+        ? set.smallProductSlugs.map((productSlug) => ({ slug: productSlug, product: productMap.get(productSlug) ?? null, quantity: 1 }))
+        : undefined,
     }]),
   };
 });

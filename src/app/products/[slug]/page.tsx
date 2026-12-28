@@ -186,7 +186,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <section className="product-detail-info">
               <p className="product-detail-kicker">{productScentLabel(product, "en") || product.categoryNameEn}</p>
               <h1 className="product-detail-title">{product.nameEn}</h1>
-              <p className="product-detail-size">{product.size}</p>
 
               <ProductPurchase product={product} rating={product.rating} reviews={product.reviews} />
 

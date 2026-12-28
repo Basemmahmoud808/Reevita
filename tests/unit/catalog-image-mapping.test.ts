@@ -21,7 +21,8 @@ test("static product images match the product packaging mapping", () => {
   assert.equal(staticProducts.find((product) => product.slug === "body-splash-queen")?.price, 220);
   assert.equal(staticProducts.find((product) => product.slug === "body-splash-queen-120")?.price, 150);
   assert.equal(staticProducts.find((product) => product.slug === "hair-mist-queen")?.price, 200);
-  assert.equal(staticProducts.find((product) => product.slug === "whitening-cream-sensitive-area")?.price, 200);
+  assert.equal(staticProducts.find((product) => product.slug === "whitening-cream-sensitive-area")?.price, 220);
   assert.equal(staticProducts.find((product) => product.slug === "whitening-cream-sensitive-area")?.size, "50 جم");
+  assert.equal(staticProducts.find((product) => product.slug === "whitening-cream-sensitive-area")?.images.length, 2);
   assert.equal(staticProducts.find((product) => product.slug === "shower-gel-dove")?.nameEn, "REEVITA Shower Gel");
 });

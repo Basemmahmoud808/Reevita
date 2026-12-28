@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { CuratedCollectionCover } from "@/components/collection/curated-collection-cover";
 import { getCollectionDiscountPercent } from "@/lib/curated-collections";
 import { getCollections } from "@/lib/data/catalog";
+import { PROMOTIONAL_DISCOUNTS_ENABLED } from "@/lib/promotions";
 
 export const revalidate = 60;
 
@@ -37,7 +38,9 @@ export default async function CollectionsPage() {
         <div className="curated-collection-list-grid">
           {collections.map((collection) => {
             const setCount = collection.setCount ?? 0;
-            const discountPercent = getCollectionDiscountPercent(collection.slug);
+            const discountPercent = PROMOTIONAL_DISCOUNTS_ENABLED
+              ? getCollectionDiscountPercent(collection.slug)
+              : 0;
             return (
               <Link
                 key={collection.id}

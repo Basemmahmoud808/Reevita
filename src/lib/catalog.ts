@@ -20,6 +20,17 @@ export function getSuppliedProductImage(slug: string, name: string) {
   return { url: `/images/products/${slug.replace(/-\d+$/, "")}.webp`, alt: `${name} — ${brand.name}` };
 }
 
+export function getSuppliedProductImages(slug: string, name: string) {
+  const primary = getSuppliedProductImage(slug, name);
+  if (slug === "whitening-cream-sensitive-area") {
+    return [
+      primary,
+      { url: "/images/reevita-whitening-hero.webp", alt: `${name} — مكونات وفوائد الكريم` },
+    ];
+  }
+  return [primary];
+}
+
 export const brand = catalog.brand as Brand;
 export const categories = [...(catalog.categories as Category[])].sort(
   (a, b) => a.displayOrder - b.displayOrder,
@@ -105,10 +116,7 @@ function toProduct(raw: RawProduct): Product {
     benefits: raw.benefits,
     ingredientsAr: raw.ingredientsAr,
     howToUseAr: raw.howToUseAr,
-    images: [getSuppliedProductImage(raw.slug, raw.nameEn) ?? {
-      url: `/images/products/${raw.slug}.webp`,
-      alt: `${raw.nameEn} — ${brand.name}`,
-    }],
+    images: getSuppliedProductImages(raw.slug, raw.nameEn),
     rating: raw.rating,
     reviews: raw.reviews,
     stockStatus: stockStatus(raw.stock),

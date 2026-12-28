@@ -9,11 +9,12 @@ import { CuratedCollectionCover } from "@/components/collection/curated-collecti
 import { getCollectionDiscountPercent } from "@/lib/curated-collections";
 import { CARE_CATEGORIES, getCareCategoryProducts } from "@/lib/care-categories";
 import { featuredCollections } from "@/lib/catalog";
+import { PROMOTIONAL_DISCOUNTS_ENABLED } from "@/lib/promotions";
 import { useI18n } from "@/lib/i18n";
 import { useMemo } from "react";
 import type { Collection, Product } from "@/lib/types";
 
-const heroImage = "/images/reevita-berry-hero.jpg";
+const heroImage = "/images/reevita-whitening-hero.webp";
 const storyImage = "/images/reevita-discover.jpg";
 
 export function ReferenceHome({ products, collections = [] }: { products: Product[]; collections?: Collection[] }) {
@@ -21,26 +22,6 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
   const collectionSlides = useMemo(
     () => (collections.length > 0 ? collections : featuredCollections),
     [collections],
-  );
-
-  const heroCopy = useMemo(
-    () =>
-      locale === "ar"
-        ? {
-            eyebrow: "ريفيتا",
-            title: "لمستك الملكية",
-            description: "عناية متكاملة وعطور ساحرة صُممت لأجلك.",
-            button: "تسوقي الآن",
-            buttonHref: "/shop",
-          }
-        : {
-            eyebrow: "REEVITA",
-            title: "Your Royal Touch",
-            description: "Beauty essentials made for you.",
-            button: "Shop Now",
-            buttonHref: "/shop",
-          },
-    [locale],
   );
 
   const careCards = useMemo(
@@ -68,32 +49,88 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
   return (
     <div className="reference-home">
       <div>
-        <section className="reference-hero">
-          <div className="reference-hero-media">
-            <Image
-              src={heroImage}
-              alt="REEVITA Cosmetics complete body and hair care collection"
-              fill
-              priority
-              unoptimized
-              quality={100}
-              sizes="100vw"
-              loading="eager"
-              fetchPriority="high"
-              className="reference-hero-image"
-            />
-            <div className="reference-hero-content" aria-live="polite">
+        <section className="whitening-hero border-b border-[#ebc4d3] bg-gradient-to-br from-[#fff5f8] via-[#fde7ef] to-[#f8dce7]">
+          <div className="reference-container py-6 md:py-10">
+            <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-2 lg:gap-12">
+              <div className="lg:order-2">
+                <div className="relative mx-auto aspect-[1283/1600] w-full max-w-[460px] overflow-hidden rounded-2xl border border-[#ebc4d3]/80 bg-[#fff5f8] shadow-[0_18px_40px_-24px_rgba(130,35,77,0.35)]">
+                  <Image
+                    src={heroImage}
+                    alt="REEVITA Whitening Cream Sensitive Area — مكونات وفوائد كريم تفتيح المناطق الحساسة"
+                    fill
+                    priority
+                    quality={100}
+                    sizes="(max-width: 1023px) 100vw, 460px"
+                    loading="eager"
+                    fetchPriority="high"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+
               <div
                 key={locale}
                 dir={locale === "ar" ? "rtl" : "ltr"}
-                className="reference-hero-copy reference-hero-copy-enter"
+                className="reference-hero-copy-enter lg:order-1"
               >
-                <p className="reference-kicker">{heroCopy.eyebrow}</p>
-                <h1>{heroCopy.title}</h1>
-                <p className="reference-hero-description">{heroCopy.description}</p>
-                <Link href={heroCopy.buttonHref} className="reference-button">
-                  {heroCopy.button} <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
-                </Link>
+                <p className="reference-kicker">
+                  {locale === "ar" ? "ريفيتا · جديد · شحن مجاني" : "REEVITA · NEW ARRIVAL · FREE SHIPPING"}
+                </p>
+                <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-[#2b0b1a] sm:text-4xl lg:text-5xl">
+                  {locale === "ar" ? "كريم تفتيح المناطق الحساسة" : "Whitening Cream Sensitive Area"}
+                </h1>
+                <p className="mt-3 max-w-lg text-sm leading-6 text-[#4a2635] sm:text-base">
+                  {locale === "ar"
+                    ? "تفتيح وتوحيد لون البشرة وتقليل التصبغات ونمو الشعر بتركيبة لطيفة وآمنة."
+                    : "Gentle brightening care with Alpha Arbutin, Niacinamide, Licorice Extract & Cyperus Oil."}
+                </p>
+
+                <div className="mt-5 grid max-w-md grid-cols-3 gap-2">
+                  <Link
+                    href="/products/whitening-cream-sensitive-area"
+                    className="rounded-xl border border-[#ebc4d3] bg-white/90 px-3 py-2.5 text-center transition-colors hover:border-[#82234d]"
+                  >
+                    <span className="block text-[0.7rem] font-semibold text-[#6e4b5b]">
+                      {locale === "ar" ? "1 قطعة" : "1 piece"}
+                    </span>
+                    <span className="mt-0.5 block text-sm font-bold text-[#2b0b1a] sm:text-base">
+                      {locale === "ar" ? "220 ج.م" : "220 EGP"}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/products/whitening-cream-sensitive-area"
+                    className="rounded-xl border border-[#ebc4d3] bg-white/90 px-3 py-2.5 text-center transition-colors hover:border-[#82234d]"
+                  >
+                    <span className="block text-[0.7rem] font-semibold text-[#6e4b5b]">
+                      {locale === "ar" ? "2 قطعة" : "2 pieces"}
+                    </span>
+                    <span className="mt-0.5 block text-sm font-bold text-[#82234d] sm:text-base">
+                      {locale === "ar" ? "330 ج.م" : "330 EGP"}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/products/whitening-cream-sensitive-area"
+                    className="rounded-xl border border-[#82234d] bg-[#82234d] px-3 py-2.5 text-center text-white shadow-sm transition-opacity hover:opacity-95"
+                  >
+                    <span className="block text-[0.7rem] font-semibold text-[#f5cfa0]">
+                      {locale === "ar" ? "3 قطع · عرض" : "3 pieces"}
+                    </span>
+                    <span className="mt-0.5 block text-sm font-bold text-white sm:text-base">
+                      {locale === "ar" ? "400 ج.م" : "400 EGP"}
+                    </span>
+                  </Link>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Link href="/products/whitening-cream-sensitive-area" className="reference-button">
+                    {locale === "ar" ? "اطلبي الآن · شحن مجاني" : "Order Now · Free Shipping"}{" "}
+                    <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
+                  </Link>
+                  <Link href="/shop" className="reference-outline-button">
+                    {locale === "ar" ? "تسوقي كل المنتجات" : "Shop All Products"}{" "}
+                    <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -216,7 +253,9 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
           {collectionSlides.length > 0 ? (
             <div className="curated-home-grid" aria-label="Curated REEVITA collections">
               {collectionSlides.map((collection) => {
-                const discountPercent = getCollectionDiscountPercent(collection.slug);
+                const discountPercent = PROMOTIONAL_DISCOUNTS_ENABLED
+                  ? getCollectionDiscountPercent(collection.slug)
+                  : 0;
                 return (
                   <Link key={collection.slug} href={`/collections/${collection.slug}`} className="curated-home-card group">
                     <CuratedCollectionCover image={collection.image} alt={`${collection.nameEn} collection`} aspectRatio={collection.coverAspectRatio} fit={collection.coverFit} sizes="(max-width: 700px) 86vw, (max-width: 1100px) 46vw, 40vw" />
