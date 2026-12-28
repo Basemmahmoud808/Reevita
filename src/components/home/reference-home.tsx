@@ -84,6 +84,7 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
           <div className="care-home-grid" aria-label={locale === "ar" ? "أقسام العناية" : "Care categories"}>
             {careCards.map((care) => {
               const isAvailable = care.productCount > 0;
+              const isWideOnMobile = !care.mobileImage;
               const title = locale === "ar" ? care.nameAr : care.nameEn;
 
               const cardInner = (
@@ -113,7 +114,7 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
                         image={care.image}
                         alt={title}
                         fit="cover"
-                        sizes="(max-width: 767px) 50vw, 33vw"
+                        sizes="(max-width: 767px) 100vw, 33vw"
                       />
                     )
                   ) : (
@@ -131,10 +132,20 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
                   <div className="curated-card-badge">
                     {isAvailable ? (
                       <>
-                        <span>{locale === "ar" ? `${care.productCount} منتجات` : `${care.productCount} PRODUCTS`}</span>
+                        <span>
+                          {locale === "ar"
+                            ? care.productCount === 1
+                              ? "منتج واحد"
+                              : `${care.productCount} منتجات`
+                            : `${care.productCount} ${care.productCount === 1 ? "PRODUCT" : "PRODUCTS"}`}
+                        </span>
                         <span className="curated-card-badge-dot" aria-hidden="true">•</span>
                         <span className="curated-card-badge-accent">
-                          {locale === "ar" ? `${care.lineCount} أقسام` : `${care.lineCount} LINES`}
+                          {locale === "ar"
+                            ? care.lineCount === 1
+                              ? "قسم واحد"
+                              : `${care.lineCount} أقسام`
+                            : `${care.lineCount} ${care.lineCount === 1 ? "LINE" : "LINES"}`}
                         </span>
                       </>
                     ) : (
@@ -160,11 +171,19 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
               );
 
               return isAvailable ? (
-                <Link key={care.slug} href={`/care/${care.slug}`} className="curated-home-card care-home-card group">
+                <Link
+                  key={care.slug}
+                  href={`/care/${care.slug}`}
+                  className={`curated-home-card care-home-card group${isWideOnMobile ? " is-wide-mobile" : ""}`}
+                >
                   {cardInner}
                 </Link>
               ) : (
-                <div key={care.slug} className="curated-home-card care-home-card is-coming-soon" aria-disabled="true">
+                <div
+                  key={care.slug}
+                  className={`curated-home-card care-home-card is-coming-soon${isWideOnMobile ? " is-wide-mobile" : ""}`}
+                  aria-disabled="true"
+                >
                   {cardInner}
                 </div>
               );

@@ -3288,6 +3288,11 @@ body {
   aspect-ratio: 2 / 3;
 }
 
+.curated-home-card.care-home-card.is-wide-mobile {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+}
+
 .curated-home-card.care-home-card.is-coming-soon {
   grid-column: 1 / -1;
   aspect-ratio: 16 / 9;
@@ -3321,6 +3326,7 @@ body {
     aspect-ratio: 16 / 9;
   }
 
+  .curated-home-card.care-home-card.is-wide-mobile,
   .curated-home-card.care-home-card.is-coming-soon {
     grid-column: auto;
     aspect-ratio: 16 / 9;
