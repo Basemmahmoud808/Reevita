@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
       { source: "/duo", destination: "/collections/hair-care-duo-bundle", permanent: false },
       { source: "/complete", destination: "/collections/complete-care-bundle", permanent: false },
       { source: "/fresh", destination: "/collections/fresh-all-day-bundle", permanent: false },
+      { source: "/pink", destination: "/products/whitening-cream-sensitive-area", permanent: false },
+      { source: "/cream", destination: "/products/whitening-cream-sensitive-area", permanent: false },
+      { source: "/whitening", destination: "/products/whitening-cream-sensitive-area", permanent: false },
     ];
   },
   async headers() {

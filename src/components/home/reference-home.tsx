@@ -14,7 +14,8 @@ import { useI18n } from "@/lib/i18n";
 import { useMemo } from "react";
 import type { Collection, Product } from "@/lib/types";
 
-const heroImage = "/images/reevita-whitening-hero.webp";
+const desktopHeroImage = "/images/reevita-berry-hero.jpg";
+const mobileHeroImage = "/images/reevita-whitening-hero.webp";
 const storyImage = "/images/reevita-discover.jpg";
 
 export function ReferenceHome({ products, collections = [] }: { products: Product[]; collections?: Collection[] }) {
@@ -22,6 +23,26 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
   const collectionSlides = useMemo(
     () => (collections.length > 0 ? collections : featuredCollections),
     [collections],
+  );
+
+  const heroCopy = useMemo(
+    () =>
+      locale === "ar"
+        ? {
+            eyebrow: "ريفيتا",
+            title: "لمستك الملكية",
+            description: "عناية متكاملة وعطور ساحرة صُممت لأجلك.",
+            button: "تسوقي الآن",
+            buttonHref: "/shop",
+          }
+        : {
+            eyebrow: "REEVITA",
+            title: "Your Royal Touch",
+            description: "Beauty essentials made for you.",
+            button: "Shop Now",
+            buttonHref: "/shop",
+          },
+    [locale],
   );
 
   const careCards = useMemo(
@@ -49,27 +70,62 @@ export function ReferenceHome({ products, collections = [] }: { products: Produc
   return (
     <div className="reference-home">
       <div>
-        <section className="border-b border-[#ebc4d3] bg-gradient-to-br from-[#fff5f8] via-[#fde7ef] to-[#f8dce7]">
-          <div className="mx-auto w-full max-w-[600px] sm:py-5 sm:px-4">
+        {/* Desktop hero — original berry hero */}
+        <div className="hidden md:block">
+          <section className="reference-hero">
+            <div className="reference-hero-media">
+              <Image
+                src={desktopHeroImage}
+                alt="REEVITA Cosmetics complete body and hair care collection"
+                fill
+                priority
+                unoptimized
+                quality={100}
+                sizes="100vw"
+                loading="eager"
+                fetchPriority="high"
+                className="reference-hero-image"
+              />
+              <div className="reference-hero-content" aria-live="polite">
+                <div
+                  key={locale}
+                  dir={locale === "ar" ? "rtl" : "ltr"}
+                  className="reference-hero-copy reference-hero-copy-enter"
+                >
+                  <p className="reference-kicker">{heroCopy.eyebrow}</p>
+                  <h1>{heroCopy.title}</h1>
+                  <p className="reference-hero-description">{heroCopy.description}</p>
+                  <Link href={heroCopy.buttonHref} className="reference-button">
+                    {heroCopy.button} <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Mobile hero — clean Whitening Cream image only */}
+        <div className="md:hidden">
+          <section className="border-b border-[#ebc4d3] bg-gradient-to-br from-[#fff5f8] via-[#fde7ef] to-[#f8dce7]">
             <Link
               href="/products/whitening-cream-sensitive-area"
               aria-label={locale === "ar" ? "كريم تفتيح المناطق الحساسة" : "REEVITA Whitening Cream Sensitive Area"}
-              className="relative block aspect-[1283/1600] w-full overflow-hidden bg-[#fff5f8] sm:rounded-2xl sm:border sm:border-[#ebc4d3]/80 sm:shadow-[0_18px_40px_-24px_rgba(130,35,77,0.3)]"
+              className="relative block aspect-[1283/1600] w-full overflow-hidden bg-[#fff5f8]"
             >
               <Image
-                src={heroImage}
+                src={mobileHeroImage}
                 alt="REEVITA Whitening Cream Sensitive Area — مكونات وفوائد كريم تفتيح المناطق الحساسة"
                 fill
                 priority
                 quality={100}
-                sizes="(max-width: 639px) 100vw, 600px"
+                sizes="100vw"
                 loading="eager"
                 fetchPriority="high"
                 className="object-cover"
               />
             </Link>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <ScrollReveal>
         <section id="care-categories" className="reference-container scroll-mt-20 py-10 md:py-14">
